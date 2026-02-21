@@ -1,0 +1,88 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    version = neoforge_version
+    // Automatically enable neoforge AccessTransformers if the file exists
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    runs {
+        configureEach {
+            systemProperty('neoforge.enabledGameTestNamespaces', mod_id)
+            ideName = "NeoForge ${it.name.capitalize()} (${project.path})" // Unify the run config names with fabric
+        }
+        client {
+            client()
+        }
+        client2 {
+            client()
+            programArguments.addAll '--username', 'Dev1'
+            gameDirectory = project.file('run2')
+        }
+        data {
+            data()
+            // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it
+            // workingDirectory project.file('run-data')
+
+            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', rootProject.project(":common").file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', rootProject.project(":common").file('src/main/resources/').getAbsolutePath()
+        }
+        server {
+            server()
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+////
+dependencies {
+    runtimeOnly fg.deobf("lib:mobplayeranimator-forge:${project.mob_player_anim_version}-all")
+
+    implementation fg.deobf("maven.modrinth:better-combat:${project.better_combat_version}-forge")
+    // Better Combat Dependencies
+
+    implementation fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${project.player_anim_version}")
+    implementation fg.deobf("me.shedaniel.cloth:cloth-config-neoforge:${project.cloth_config_version}")
+
+    // Mod Compatibility
+    implementation fg.deobf("maven.modrinth:guard-villagers:${project.guard_villagers_version}")
+    implementation fg.deobf("software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}")
+    implementation fg.deobf("maven.modrinth:villager-recruits:${recruits_version}")
+    runtimeOnly fg.deobf("maven.modrinth:minecraft-comes-alive-reborn:${mcar_version}")
+    runtimeOnly fg.deobf("maven.modrinth:architectury-api:${architectury_version}+neoforge")
+    implementation fg.deobf("maven.modrinth:easy-npc:${easy_npc_version}")
+    implementation fg.deobf("maven.modrinth:customnpcs-unofficial:${custom_npcs_version}")
+    runtimeOnly(fg.deobf("maven.modrinth:simply-swords:${simply_swords_version}-forge"))
+    implementation(fg.deobf("maven.modrinth:irons-spells-n-spellbooks:${irons_spells_n_spellbooks_version}"))
+        runtimeOnly(fg.deobf("maven.modrinth:curios:${curios_version}"))
+        runtimeOnly(fg.deobf("maven.modrinth:caelus:${caelus_api_version}"))
+
+    implementation fg.deobf("curse.maven:minecolonies-245506:6107962")
+    // Minecolonies dependencies
+        runtimeOnly fg.deobf("curse.maven:structurize-298744:5977611")
+        runtimeOnly fg.deobf("curse.maven:multi-piston-303278:5204918")
+        runtimeOnly fg.deobf("curse.maven:blockui-522992:5280792")
+        runtimeOnly fg.deobf("curse.maven:domum-ornamentum-527361:6042695")
+    implementation fg.deobf("curse.maven:modulargolems-690937:6058893")
+    // Modular Golems dependency
+        implementation fg.deobf("curse.maven:l2library-620203:5921890")
+    implementation fg.deobf("curse.maven:roamers-724447:5734709")
+    implementation fg.deobf("curse.maven:fake-player-845992:4785989")
+    implementation fg.deobf("curse.maven:it-takes-a-pillage-635843:4981343")
+    runtimeOnly fg.deobf("curse.maven:mob-battle-mod-268746:5950124")
+}
