@@ -1,14 +1,12 @@
 package me.Thelnfamous1.bettermobcombat.logic;
 
-import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import me.Thelnfamous1.bettermobcombat.BetterMobCombat;
 import me.Thelnfamous1.bettermobcombat.Constants;
 import me.Thelnfamous1.bettermobcombat.api.MobAttackRangeExtensions;
 import me.Thelnfamous1.bettermobcombat.api.MobAttackWindup;
 import me.Thelnfamous1.bettermobcombat.mixin.MobAccessor;
-import me.Thelnfamous1.bettermobcombat.mixin.ServerNetworkAccessor;
-import net.bettercombat.BetterCombat;
+import net.bettercombat.BetterCombatMod;
 import net.bettercombat.api.AttackHand;
 import net.bettercombat.api.WeaponAttributes;
 import net.bettercombat.client.collision.OrientedBoundingBox;
@@ -17,8 +15,10 @@ import net.bettercombat.logic.PlayerAttackProperties;
 import net.bettercombat.logic.TargetHelper;
 import net.bettercombat.logic.WeaponRegistry;
 import net.bettercombat.logic.knockback.ConfigurableKnockback;
-import net.bettercombat.mixin.LivingEntityAccessor;
+import net.bettercombat.mixin.player.LivingEntityAccessor;
+import net.bettercombat.utils.AttributeModifierHelper;
 import net.bettercombat.utils.MathHelper;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -32,8 +32,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -44,6 +42,8 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
+
+import static net.bettercombat.network.ServerNetwork.TEMPORARY_ATTACK;
 
 public class MobCombatHelper {
 
@@ -99,58 +99,63 @@ public class MobCombatHelper {
                 WeaponAttributes.Attack attack = hand.attack();
                 WeaponAttributes attributes = hand.attributes();
                 world.getServer().executeIfPossible(() -> {
+                    double damageBaseMultiplier = 0.0;
                     ((PlayerAttackProperties)mob).setComboCount(comboCount);
-                    Multimap<Attribute, AttributeModifier> comboAttributes = null;
-                    Multimap<Attribute, AttributeModifier> dualWieldingAttributes = null;
-                    Multimap<Attribute, AttributeModifier> sweepingModifiers = HashMultimap.create();
-                    int sweepingLevel;
+                    boolean isDualWielding = MobAttackHelper.isDualWielding(mob);
+                    float knockbackMultiplier;
                     if (attributes != null && attack != null) {
-                        comboAttributes = HashMultimap.create();
                         double comboMultiplier = attack.damageMultiplier() - 1.0;
-                        comboAttributes.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(ServerNetworkAccessor.bettermobcombat$getCOMBO_DAMAGE_MODIFIER_ID(), "COMBO_DAMAGE_MULTIPLIER", comboMultiplier, AttributeModifier.Operation.MULTIPLY_BASE));
-                        mob.getAttributes().addTransientAttributeModifiers(comboAttributes);
-                        float dualWieldingMultiplier = MobAttackHelper.getDualWieldingAttackDamageMultiplier(mob, hand) - 1.0F;
-                        if (dualWieldingMultiplier != 0.0F) {
-                            dualWieldingAttributes = HashMultimap.create();
-                            dualWieldingAttributes.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(ServerNetworkAccessor.bettermobcombat$getDUAL_WIELDING_MODIFIER_ID(), "DUAL_WIELDING_DAMAGE_MULTIPLIER", dualWieldingMultiplier, AttributeModifier.Operation.MULTIPLY_TOTAL));
-                            mob.getAttributes().addTransientAttributeModifiers(dualWieldingAttributes);
-                        }
+                        damageBaseMultiplier += comboMultiplier;
+                        knockbackMultiplier = MobAttackHelper.getDualWieldingAttackDamageMultiplier(mob, hand) - 1.0F;
+                        damageBaseMultiplier += knockbackMultiplier;
+                        MobSoundHelper.playSound((ServerLevel)world, mob, attack.swingSound());
 
                         if (hand.isOffHand()) {
                             MobAttackHelper.setAttributesForOffHandAttack(mob, true);
                         }
 
-                        MobSoundHelper.playSound((ServerLevel)world, mob, attack.swingSound());
-                        if (BetterCombat.config.allow_reworked_sweeping && targets.size() > 1) {
-                            double multiplier = 1.0 - (double)(BetterCombat.config.reworked_sweeping_maximum_damage_penalty / (float)BetterCombat.config.reworked_sweeping_extra_target_count * (float)Math.min(BetterCombat.config.reworked_sweeping_extra_target_count, targets.size() - 1));
-                            sweepingLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SWEEPING_EDGE, hand.itemStack());
-                            double sweepingSteps = (double)BetterCombat.config.reworked_sweeping_enchant_restores / (double)Enchantments.SWEEPING_EDGE.getMaxLevel();
-                            multiplier += (double)sweepingLevel * sweepingSteps;
-                            multiplier = Math.min(multiplier, 1.0);
-                            sweepingModifiers.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(ServerNetworkAccessor.bettermobcombat$getSWEEPING_MODIFIER_ID(), "SWEEPING_DAMAGE_MODIFIER", multiplier - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL));
-                            mob.getAttributes().addTransientAttributeModifiers(sweepingModifiers);
-                            boolean playEffects = !BetterCombat.config.reworked_sweeping_sound_and_particles_only_for_swords || hand.itemStack().getItem() instanceof SwordItem;
-                            if (BetterCombat.config.reworked_sweeping_plays_sound && playEffects) {
+                        if (BetterCombatMod.config.allow_reworked_sweeping && targets.size() > 1) {
+                            double multiplier = - (double)(BetterCombatMod.config.reworked_sweeping_maximum_damage_penalty / (float)BetterCombatMod.config.reworked_sweeping_extra_target_count * (float)Math.min(BetterCombatMod.config.reworked_sweeping_extra_target_count, targets.size() - 1));
+                            double sweepRatio = MobAttackHelper.getSweepRatio(mob);
+                            damageBaseMultiplier += multiplier + (double)BetterCombatMod.config.reworked_sweeping_maximum_damage_penalty * sweepRatio;
+                            boolean playEffects = !BetterCombatMod.config.reworked_sweeping_sound_and_particles_only_for_swords || hand.itemStack().getItem() instanceof SwordItem;
+                            if (BetterCombatMod.config.reworked_sweeping_plays_sound && playEffects) {
                                 world.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, mob.getSoundSource(), 1.0F, 1.0F);
                             }
 
-                            if (BetterCombat.config.reworked_sweeping_emits_particles && playEffects) {
+                            if (BetterCombatMod.config.reworked_sweeping_emits_particles && playEffects) {
                                 sweepAttack(mob);
                             }
                         }
                     }
 
-                    float attackCooldown = MobAttackHelper.getAttackCooldownTicksCapped(mob);
-                    float knockbackMultiplier = BetterCombat.config.knockback_reduced_for_fast_attacks ? MathHelper.clamp(attackCooldown / 12.5F, 0.1F, 1.0F) : 1.0F;
-                    int lastAttackedTicks = ((LivingEntityAccessor)mob).getLastAttackedTicks();
+                    Multimap<Holder<Attribute>, AttributeModifier> damageModifier = null;
+                    if (damageBaseMultiplier != 0.0) {
+                        AttributeModifierHelper.fromModifier(Attributes.ATTACK_DAMAGE, null);
+                        damageModifier = AttributeModifierHelper.fromModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(TEMPORARY_ATTACK, damageBaseMultiplier, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                        mob.getAttributes().addTransientAttributeModifiers(damageModifier);
+                    }
 
-                    for(sweepingLevel = 0; sweepingLevel < targets.size(); ++sweepingLevel) {
+                    float attackCooldown = MobAttackHelper.getAttackCooldownTicksCapped(mob);
+                    knockbackMultiplier = 1;
+
+                    if (BetterCombatMod.config.knockback_reduced_for_fast_attacks) {
+                        knockbackMultiplier = MathHelper.clamp(attackCooldown / BetterCombatMod.config.knockback_reduction_threshold, 0.1F, 1.0F);
+                        switch (BetterCombatMod.config.knockback_reduction_curve) {
+                            case SQUARE -> knockbackMultiplier *= knockbackMultiplier;
+                            case HALF_SQUARE -> knockbackMultiplier = (knockbackMultiplier * knockbackMultiplier + knockbackMultiplier) * 0.5F;
+                        }
+                    }
+
+                    int lastAttackedTicks = ((LivingEntityAccessor)mob).getAttackStrengthTicker();
+
+                    for(int sweepingLevel = 0; sweepingLevel < targets.size(); ++sweepingLevel) {
                         Entity target = targets.get(sweepingLevel);
 
                         if (target != null && (!target.equals(mob.getVehicle()) || TargetHelper.isAttackableMount(target)) && (!(target instanceof ArmorStand) || !((ArmorStand)target).isMarker())) {
                             LivingEntity livingTarget = target instanceof LivingEntity ? (LivingEntity) target : null;
                             if (livingTarget != null) {
-                                if (BetterCombat.config.allow_fast_attacks) {
+                                if (BetterCombatMod.config.allow_fast_attacks) {
                                     livingTarget.invulnerableTime = 0;
                                 }
 
@@ -181,22 +186,11 @@ public class MobCombatHelper {
 
                     mob.setNoActionTime(0);
 
-                    if (comboAttributes != null) {
-                        mob.getAttributes().removeAttributeModifiers(comboAttributes);
-                        if (hand.isOffHand()) {
-                            MobAttackHelper.setAttributesForOffHandAttack(mob, false);
-                        }
+                    if (damageModifier != null) {
+                        mob.getAttributes().removeAttributeModifiers(damageModifier);
                     }
 
-                    if (dualWieldingAttributes != null) {
-                        mob.getAttributes().removeAttributeModifiers(dualWieldingAttributes);
-                    }
-
-                    if (!sweepingModifiers.isEmpty()) {
-                        mob.getAttributes().removeAttributeModifiers(sweepingModifiers);
-                    }
-
-                    //((PlayerAttackProperties)mob).setComboCount(-1);
+                    ((PlayerAttackProperties)mob).setComboCount(-1);
                 });
             }
         }
@@ -211,24 +205,24 @@ public class MobCombatHelper {
 
     }
 
-    public static double calculateAttributeValue(Attribute attribute, double baseValue, Collection<AttributeModifier> modifiers) {
-        double sumValue = baseValue;
+    public static double calculateAttributeValue(Holder<Attribute> attribute, Collection<AttributeModifier> modifiers) {
+        double sumValue = attribute.value().getDefaultValue();
 
-        for(AttributeModifier additive : modifiers.stream().filter(mod -> mod.getOperation().equals(AttributeModifier.Operation.ADDITION)).toList()) {
-            sumValue += additive.getAmount();
+        for(AttributeModifier additive : modifiers.stream().filter(mod -> mod.operation() == AttributeModifier.Operation.ADD_VALUE).toList()) {
+            sumValue += additive.amount();
         }
 
         double productValue = sumValue;
 
-        for(AttributeModifier baseMultiplicative : modifiers.stream().filter(mod -> mod.getOperation().equals(AttributeModifier.Operation.MULTIPLY_BASE)).toList()) {
-            productValue += sumValue * baseMultiplicative.getAmount();
+        for(AttributeModifier baseMultiplicative : modifiers.stream().filter(mod -> mod.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE).toList()) {
+            productValue += sumValue * baseMultiplicative.amount();
         }
 
-        for(AttributeModifier totalMultiplicative : modifiers.stream().filter(mod -> mod.getOperation().equals(AttributeModifier.Operation.MULTIPLY_TOTAL)).toList()) {
-            productValue *= 1.0D + totalMultiplicative.getAmount();
+        for(AttributeModifier totalMultiplicative : modifiers.stream().filter(mod -> mod.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL).toList()) {
+            productValue *= 1.0D + totalMultiplicative.amount();
         }
 
-        return attribute.sanitizeValue(productValue);
+        return attribute.value().sanitizeValue(productValue);
     }
 
     public static boolean isWithinAttackRange(LivingEntity mob, Entity target, WeaponAttributes.Attack attack, double attackRange) {

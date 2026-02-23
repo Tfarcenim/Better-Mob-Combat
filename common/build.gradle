@@ -18,12 +18,19 @@ dependencies {
     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
     implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
 
-    implementation("dev.kosmx.player-anim:player-animation-lib-forge:${project.player_anim_version}")
-    compileOnly("me.shedaniel.cloth:cloth-config-neoforge:${project.cloth_config_version}") {transitive false}//using common causes complaints
-
     // Better Mob Combat Dependencies
     implementation("maven.modrinth:better-combat:${project.better_combat_version}-neoforge")
 
+    implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+    implementation("maven.modrinth:better-combat:${project.better_combat_version}-forge")
+    // Better Combat Dependencies
+    compileOnly("me.shedaniel.cloth:cloth-config-neoforge:${project.cloth_config_version}") {transitive false}//using common causes complaints
+
+    implementation("dev.kosmx.player-anim:player-animation-lib-forge:${project.player_anim_version}")
+
+    compileOnly "software.bernie.geckolib:geckolib-common-${minecraft_version}:${geckolib_version}"
+    //compileOnly("com.eliotlash.mclib:mclib:20")
+    implementation "maven.modrinth:minecraft-comes-alive-reborn:${mcar_version}"
 
     // Mod Compatibility
 //    compileOnly("maven.modrinth:entity-model-features:${project.emf_version}-neoforge-1.21")
@@ -49,21 +56,5 @@ artifacts {
     sourceSets.main.resources.sourceDirectories.forEach {
         commonResources it
     }
-}
-////
-dependencies {
-    compileOnly group:'org.spongepowered', name:'mixin', version:'0.8.5'
-    implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
-    implementation("maven.modrinth:better-combat:${project.better_combat_version}-forge")
-    // Better Combat Dependencies
-    implementation(annotationProcessor("io.github.llamalad7:mixinextras-common:${project.mixin_extras_version}"))
-    implementation("me.shedaniel.cloth:cloth-config-neoforge:${project.cloth_config_version}") {
-        exclude(group: "net.fabricmc.fabric-api")
-    }
-    implementation("dev.kosmx.player-anim:player-animation-lib-forge:${project.player_anim_version}")
-
-    compileOnly "software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}"
-    //compileOnly("com.eliotlash.mclib:mclib:20")
-    implementation "maven.modrinth:minecraft-comes-alive-reborn:${mcar_version}"
 }
 

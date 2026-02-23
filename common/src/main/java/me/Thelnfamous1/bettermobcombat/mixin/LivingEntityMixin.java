@@ -3,6 +3,7 @@ package me.Thelnfamous1.bettermobcombat.mixin;
 import me.Thelnfamous1.bettermobcombat.api.MobAttackStrength;
 import me.Thelnfamous1.bettermobcombat.logic.MobAttackHelper;
 import net.bettercombat.logic.PlayerAttackProperties;
+import net.minecraft.core.Holder;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -17,11 +18,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityMixin {
 
     @Inject(
-            method = {"getAttributeValue(Lnet/minecraft/world/entity/ai/attributes/Attribute;)D"},
+            method = {"getAttributeValue"},
             at = {@At("HEAD")},
             cancellable = true
     )
-    public void pre_getAttributeValue(Attribute attribute, CallbackInfoReturnable<Double> cir) {
+    public void pre_getAttributeValue(Holder<Attribute> attribute, CallbackInfoReturnable<Double> cir) {
         if ((Object)this instanceof Mob mob) {
             int comboCount = ((PlayerAttackProperties)mob).getComboCount();
             if (!mob.level().isClientSide && comboCount > 0 && MobAttackHelper.shouldAttackWithOffHand(mob, comboCount)) {

@@ -11,6 +11,7 @@ import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
 import dev.kosmx.playerAnim.core.util.Ease;
 import dev.kosmx.playerAnim.core.util.Vec3f;
 import dev.kosmx.playerAnim.impl.IAnimatedPlayer;
+import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
 import me.Thelnfamous1.bettermobcombat.BetterMobCombatClient;
 import me.Thelnfamous1.bettermobcombat.api.MobAttackAnimation;
 import me.Thelnfamous1.bettermobcombat.logic.MobAttackHelper;
@@ -19,9 +20,9 @@ import net.bettercombat.api.WeaponAttributes;
 import net.bettercombat.client.animation.*;
 import net.bettercombat.client.animation.modifier.HarshAdjustmentModifier;
 import net.bettercombat.client.animation.modifier.TransmissionSpeedModifier;
-import net.bettercombat.compatibility.CompatibilityFlags;
 import net.bettercombat.logic.AnimatedHand;
 import net.bettercombat.logic.WeaponRegistry;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -166,14 +167,14 @@ public abstract class MobMixin_AttackAnimation extends LivingEntity implements P
             KeyframeAnimation newMainHandPose = null;
             WeaponAttributes mainHandAttributes = WeaponRegistry.getAttributes(mainHandStack);
             if (mainHandAttributes != null && mainHandAttributes.pose() != null) {
-                newMainHandPose = AnimationRegistry.animations.get(mainHandAttributes.pose());
+                newMainHandPose = (KeyframeAnimation) PlayerAnimationRegistry.getAnimations().get(ResourceLocation.parse(mainHandAttributes.pose()));
             }
 
             KeyframeAnimation newOffHandPose = null;
             if (MobAttackHelper.isDualWielding((Mob) (Object) this)) {
                 WeaponAttributes offHandAttributes = WeaponRegistry.getAttributes(this.getOffhandItem());
                 if (offHandAttributes != null && offHandAttributes.offHandPose() != null) {
-                    newOffHandPose = AnimationRegistry.animations.get(offHandAttributes.offHandPose());
+                    newOffHandPose = (KeyframeAnimation) PlayerAnimationRegistry.getAnimations().get(ResourceLocation.parse(offHandAttributes.offHandPose()));
                 }
             }
 
@@ -230,7 +231,7 @@ public abstract class MobMixin_AttackAnimation extends LivingEntity implements P
             return;
         }
         try {
-            KeyframeAnimation animation = AnimationRegistry.animations.get(name);
+            KeyframeAnimation animation = (KeyframeAnimation) PlayerAnimationRegistry.getAnimations().get(ResourceLocation.parse(name));
             KeyframeAnimation.AnimationBuilder copy = animation.mutableCopy();
             this.bettermobcombat$updateAnimationByCurrentActivity(copy);
             copy.torso.fullyEnablePart(true);
@@ -248,7 +249,7 @@ public abstract class MobMixin_AttackAnimation extends LivingEntity implements P
             this.bettermobcombat$attackAnimation.speed.set(upswingSpeed, List.of(new TransmissionSpeedModifier.Gear(length * upswing, downwindSpeed), new TransmissionSpeedModifier.Gear(length, speed)));
             this.bettermobcombat$attackAnimation.mirror.setEnabled(mirror);
             CustomAnimationPlayer player = new CustomAnimationPlayer(copy.build(), 0);
-            player.setFirstPersonMode(CompatibilityFlags.firstPersonRender() ? FirstPersonMode.THIRD_PERSON_MODEL : FirstPersonMode.NONE);
+            player.setFirstPersonMode(/*CompatibilityFlags.firstPersonRender() ? FirstPersonMode.THIRD_PERSON_MODEL :*/ FirstPersonMode.NONE);
             player.setFirstPersonConfiguration(this.bettermobcombat$firstPersonConfig(animatedHand));
             this.bettermobcombat$attackAnimation.base.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(fadeIn, Ease.INOUTSINE), player);
         } catch (Exception e) {

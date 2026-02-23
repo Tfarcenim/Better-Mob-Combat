@@ -1,7 +1,7 @@
 package me.Thelnfamous1.bettermobcombat.compatibility;
 
 import net.minecraft.world.entity.Entity;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.animatable.GeoAnimatable;
 
 public class GeckolibHelper {
 

@@ -27,7 +27,7 @@ public abstract class MeleeAttackGoalMixin extends Goal {
 
     @Shadow private int ticksUntilNextAttack;
 
-    @Inject(method = "canUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/goal/MeleeAttackGoal;getAttackReachSqr(Lnet/minecraft/world/entity/LivingEntity;)D"), cancellable = true)
+    @Inject(method = "canUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/PathfinderMob;isWithinMeleeAttackRange(Lnet/minecraft/world/entity/LivingEntity;)Z"), cancellable = true)
     private void pre_getAttackReachSqr_canUse(CallbackInfoReturnable<Boolean> cir){
         MobCombatHelper.onHoldingBetterCombatWeapon(this.mob, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat)m).getCurrentAttack();
@@ -50,8 +50,8 @@ public abstract class MeleeAttackGoalMixin extends Goal {
         return false;
     }
 
-    @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/goal/MeleeAttackGoal;checkAndPerformAttack(Lnet/minecraft/world/entity/LivingEntity;D)V"))
-    private boolean pre_checkAndPerformAttack(MeleeAttackGoal goal, LivingEntity target, double distance){
+    @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/goal/MeleeAttackGoal;checkAndPerformAttack(Lnet/minecraft/world/entity/LivingEntity;)V"))
+    private boolean pre_checkAndPerformAttack(MeleeAttackGoal goal, LivingEntity target){
         return bettermobcombat$allowCheckAndPerformAttackCall(target);
     }
 
@@ -90,7 +90,7 @@ public abstract class MeleeAttackGoalMixin extends Goal {
             at = @At("HEAD"),
             cancellable = true
     )
-    private void pre_checkAndPerformAttack(LivingEntity target, double $$1, CallbackInfo ci) {
+    private void pre_checkAndPerformAttack(LivingEntity target, CallbackInfo ci) {
         if(this.bettermobcombat$useBetterCombatAttackCheck(target)){
             ci.cancel();
         }
