@@ -36,10 +36,10 @@ public class MobTargetHelper {
                     return TargetHelper.Relation.FRIENDLY;
                 } else if(BetterMobCombat.getServerConfig().mobs_check_for_same_entity_type && attacker.getType().equals(target.getType())){
                     return TargetHelper.Relation.FRIENDLY;
-                } else if(BetterMobCombat.getServerConfig().mobs_check_for_same_mob_type && !attacker.getMobType().equals(MobType.UNDEFINED)
+                } /*else if(BetterMobCombat.getServerConfig().mobs_check_for_same_mob_type && !attacker.getMobType().equals(MobType.UNDEFINED)
                         && target instanceof LivingEntity livingTarget && attacker.getMobType().equals(livingTarget.getMobType())){
                     return TargetHelper.Relation.FRIENDLY;
-                } else {
+                } */else {
                     TargetHelper.Relation relationToTarget = BetterMobCombat.getServerConfigHelper().getMobRelation(attacker.getType(), target.getType());
                     if (relationToTarget != null) {
                         return relationToTarget;

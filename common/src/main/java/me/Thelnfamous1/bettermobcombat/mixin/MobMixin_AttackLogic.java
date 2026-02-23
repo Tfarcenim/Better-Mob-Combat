@@ -12,6 +12,9 @@ import me.Thelnfamous1.bettermobcombat.client.BetterMobCombatEvents;
 import me.Thelnfamous1.bettermobcombat.logic.MobAttackHelper;
 import me.Thelnfamous1.bettermobcombat.logic.MobCombatHelper;
 import me.Thelnfamous1.bettermobcombat.logic.MobTargetFinder;
+import me.Thelnfamous1.bettermobcombat.network.PacketHandler;
+import me.Thelnfamous1.bettermobcombat.network.S2CAttackAnimation;
+import me.Thelnfamous1.bettermobcombat.network.S2CComboCountSync;
 import me.Thelnfamous1.bettermobcombat.platform.Services;
 import net.bettercombat.BetterCombatMod;
 import net.bettercombat.api.AttackHand;
@@ -142,7 +145,7 @@ public abstract class MobMixin_AttackLogic extends LivingEntity implements Entit
             return;
         }
         int downWind = (int) Math.round((double) MobAttackHelper.getAttackCooldownTicksCapped(((Mob) (Object) this)) * (1.0 - 0.5 * (double) BetterCombatMod.config.upswing_multiplier));
-        Services.PLATFORM.stopMobAttackAnimation(this, downWind);
+        PacketHandler.sendToTracking(S2CAttackAnimation.stop(this.getId(),downWind),this);
         this.bettermobcombat$upswingStack = null;
         this.bettermobcombat$setAttackCooldown(0);
     }
@@ -439,7 +442,7 @@ public abstract class MobMixin_AttackLogic extends LivingEntity implements Entit
                 String animationName = hand.attack().animation();
                 boolean isOffHand = hand.isOffHand();
                 AnimatedHand animatedHand = AnimatedHand.from(isOffHand, attributes.isTwoHanded());
-                Services.PLATFORM.playMobAttackAnimation(this, animatedHand, animationName, attackCooldownTicksFloat, upswingRate);
+                PacketHandler.sendToTracking( new S2CAttackAnimation(getId(), animatedHand, animationName, attackCooldownTicksFloat, upswingRate),this);
                 BetterMobCombatEvents.ATTACK_START.invoke((handler) -> {
                     handler.onMobAttackStart(((Mob)(Object)this), hand);
                 });
@@ -549,7 +552,7 @@ public abstract class MobMixin_AttackLogic extends LivingEntity implements Entit
     @Override
     public void setComboCount(int comboCount) {
         if(!this.level().isClientSide && this.bettermobcombat$comboCount != comboCount){
-            Services.PLATFORM.syncMobComboCount(this, comboCount);
+            PacketHandler.sendToTracking(new S2CComboCountSync(this.getId(), comboCount),this);
         }
         this.bettermobcombat$comboCount = comboCount;
     }

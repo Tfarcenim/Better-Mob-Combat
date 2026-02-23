@@ -1,17 +1,18 @@
 package me.Thelnfamous1.bettermobcombat.platform;
 
-import me.Thelnfamous1.bettermobcombat.BetterMobCombat;
 import me.Thelnfamous1.bettermobcombat.network.*;
 import me.Thelnfamous1.bettermobcombat.platform.services.IPlatformHelper;
-import net.bettercombat.logic.AnimatedHand;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 public class ForgePlatformHelper implements IPlatformHelper {
@@ -39,42 +40,36 @@ public class ForgePlatformHelper implements IPlatformHelper {
         return false;
     }
 
+    public static PayloadRegistrar registrar;
+
     @Override
-    public void playMobAttackAnimation(LivingEntity mob, AnimatedHand animatedHand, String animationName, float length, float upswing) {
-        BMCNeoForgeNetwork.SYNC_CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> mob),
-                new S2CAttackAnimation(mob.getId(), animatedHand, animationName, length, upswing));
+    public <MSG extends S2CModPacket<?>> void registerClientPlayPacket(CustomPacketPayload.Type<MSG> type, StreamCodec<RegistryFriendlyByteBuf, MSG> streamCodec) {
+        registrar.playToClient(type, streamCodec, (p, t) -> p.handleClient());
     }
 
     @Override
-    public void stopMobAttackAnimation(LivingEntity mob, int downWind) {
-        BMCNeoForgeNetwork.SYNC_CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> mob),
-                S2CAttackAnimation.stop(mob.getId(), downWind));
+    public <MSG extends C2SModPacket<?>> void registerServerPlayPacket(CustomPacketPayload.Type<MSG> type, StreamCodec<RegistryFriendlyByteBuf, MSG> streamCodec) {
+        registrar.playToServer(type, streamCodec, (p, t) -> p.handleServer((ServerPlayer) t.player()));
+    }
+
+
+    @Override
+    public void sendToClient(S2CModPacket<?> msg, ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, msg);
     }
 
     @Override
-    public void syncServerConfig(ServerPlayer player) {
-        BMCNeoForgeNetwork.SYNC_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new S2CConfigSync(BetterMobCombat.getServerConfigSerialized()));
+    public void sendToServer(C2SModPacket<?> msg) {
+        PacketDistributor.sendToServer(msg);
     }
 
     @Override
-    public void playMobAttackSound(ServerLevel world, int mobId, double x, double y, double z, String soundId, float volume, float pitch, long seed, float distance, ResourceKey<Level> dimension) {
-        BMCNeoForgeNetwork.SYNC_CHANNEL.send(PacketDistributor.NEAR.with(() -> PacketDistributor.TargetPoint.p(x, y, z, distance, dimension).get()),
-                new S2CAttackSound(mobId, x, y, z, soundId, volume, pitch, seed));
+    public void sendToTracking(S2CModPacket<?> msg, Entity entity) {
+        PacketDistributor.sendToPlayersTrackingEntity(entity,msg);
     }
 
     @Override
-    public void syncMobComboCount(LivingEntity mob, int comboCount) {
-        BMCNeoForgeNetwork.SYNC_CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> mob),
-                new S2CComboCountSync(mob.getId(), comboCount));
+    public MinecraftServer getServer() {
+        return ServerLifecycleHooks.getCurrentServer();
     }
-
-    @Override
-    public void syncServerConfig() {
-        if(ServerLifecycleHooks.getCurrentServer() != null){
-            BMCNeoForgeNetwork.SYNC_CHANNEL.send(PacketDistributor.ALL.noArg(),
-                    new S2CConfigSync(BetterMobCombat.getServerConfigSerialized()));
-        }
-    }
-
 }

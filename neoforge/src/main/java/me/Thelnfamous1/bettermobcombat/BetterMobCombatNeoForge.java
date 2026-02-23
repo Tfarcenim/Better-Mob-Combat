@@ -1,6 +1,8 @@
 package me.Thelnfamous1.bettermobcombat;
 
 import me.Thelnfamous1.bettermobcombat.network.BMCNeoForgeNetwork;
+import me.Thelnfamous1.bettermobcombat.network.PacketHandler;
+import me.Thelnfamous1.bettermobcombat.network.S2CConfigSync;
 import me.Thelnfamous1.bettermobcombat.platform.Services;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
@@ -29,7 +31,8 @@ public class BetterMobCombatNeoForge {
         }
         bus.addListener(BMCNeoForgeNetwork::register);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) ->
-                Services.PLATFORM.syncServerConfig((ServerPlayer)event.getEntity()));
+                PacketHandler.sendToClient(new S2CConfigSync(BetterMobCombat.getServerConfigSerialized())
+                        ,(ServerPlayer)event.getEntity()));
     }
 
     @SubscribeEvent

@@ -6,6 +6,8 @@ import me.Thelnfamous1.bettermobcombat.config.BMCServerConfig;
 import me.Thelnfamous1.bettermobcombat.config.BMCServerConfigHelper;
 import me.Thelnfamous1.bettermobcombat.config.BMCServerConfigWrapper;
 import me.Thelnfamous1.bettermobcombat.logic.MobAttackHelper;
+import me.Thelnfamous1.bettermobcombat.network.PacketHandler;
+import me.Thelnfamous1.bettermobcombat.network.S2CConfigSync;
 import me.Thelnfamous1.bettermobcombat.platform.Services;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.ConfigHolder;
@@ -52,7 +54,7 @@ public class BetterMobCombat {
 
     private static InteractionResult onConfigUpdated(BMCServerConfigWrapper scw) {
         updateServerConfig(scw.server, true);
-        Services.PLATFORM.syncServerConfig(); // Nothing should happen if the server has not started
+        PacketHandler.sendToAll(new S2CConfigSync(BetterMobCombat.getServerConfigSerialized()),Services.PLATFORM.getServer()); // Nothing should happen if the server has not started
         return InteractionResult.PASS;
     }
 

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import tallestegg.guardvillagers.entities.Guard;
+import tallestegg.guardvillagers.common.entities.Guard;
 
 @Pseudo
 @Mixin(value = Guard.GuardMeleeGoal.class, remap = false)
@@ -32,8 +32,8 @@ public abstract class GuardMeleeGoalMixin extends MeleeAttackGoalMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private void pre_checkAndPerformAttack(LivingEntity target, double $$1, CallbackInfo ci) {
-        if(this.bettermobcombat$useBetterCombatAttackCheck(target)){
+    private void pre_checkAndPerformAttack(LivingEntity enemy, CallbackInfo ci) {
+        if(this.bettermobcombat$useBetterCombatAttackCheck(enemy)){
             ci.cancel();
         }
     }

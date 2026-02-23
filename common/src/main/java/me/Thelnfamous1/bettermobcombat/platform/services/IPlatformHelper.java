@@ -1,11 +1,14 @@
 package me.Thelnfamous1.bettermobcombat.platform.services;
 
-import net.bettercombat.logic.AnimatedHand;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
+import me.Thelnfamous1.bettermobcombat.network.C2SModPacket;
+import me.Thelnfamous1.bettermobcombat.network.S2CModPacket;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
 
 public interface IPlatformHelper {
 
@@ -43,15 +46,13 @@ public interface IPlatformHelper {
 
     boolean isCastingSpell(LivingEntity mob);
 
-    void playMobAttackAnimation(LivingEntity mob, AnimatedHand animatedHand, String animationName, float length, float upswing);
+    <MSG extends S2CModPacket<?>> void registerClientPlayPacket(CustomPacketPayload.Type<MSG> type, StreamCodec<RegistryFriendlyByteBuf,MSG> streamCodec);
+    <MSG extends C2SModPacket<?>> void registerServerPlayPacket(CustomPacketPayload.Type<MSG> type, StreamCodec<RegistryFriendlyByteBuf,MSG> streamCodec);
 
-    void stopMobAttackAnimation(LivingEntity mob, int downWind);
+    void sendToClient(S2CModPacket<?> msg, ServerPlayer player);
+    void sendToServer(C2SModPacket<?> msg);
+    void sendToTracking(S2CModPacket<?> msg,Entity entity);
 
-    void syncServerConfig(ServerPlayer player);
 
-    void playMobAttackSound(ServerLevel world, int mobId, double x, double y, double z, String soundId, float volume, float pitch, long seed, float distance, ResourceKey<Level> dimension);
-
-    void syncMobComboCount(LivingEntity mob, int comboCount);
-
-    void syncServerConfig();
+    MinecraftServer getServer();
 }
