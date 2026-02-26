@@ -4,6 +4,7 @@ import me.Thelnfamous1.bettermobcombat.api.MobAttackWindup;
 import me.Thelnfamous1.bettermobcombat.logic.MobCombatHelper;
 import net.bettercombat.api.AttackHand;
 import net.bettercombat.api.EntityPlayer_BetterCombat;
+import net.conczin.mca.entity.ai.brain.tasks.ExtendedMeleeAttackTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -18,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
-@Mixin(targets = {"forge/net/mca/entity/ai/brain/tasks/ExtendedMeleeAttackTask", "fabric/net/mca/entity/ai/brain/tasks/ExtendedMeleeAttackTask"})
+@Mixin(ExtendedMeleeAttackTask.class)
 public abstract class ExtendedMeleeAttackTaskMixin {
 
     @Shadow(remap = false) protected abstract LivingEntity getTarget(Mob mobEntity);
@@ -29,19 +30,19 @@ public abstract class ExtendedMeleeAttackTaskMixin {
             MobCombatHelper.onHoldingBetterCombatWeapon(mob, (m, wa) -> {
                 AttackHand currentAttack = ((EntityPlayer_BetterCombat)m).getCurrentAttack();
                 if(currentAttack != null){
-                    cir.setReturnValue(MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack(), wa.attackRange()));
+                    cir.setReturnValue(MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack()));
                 }
             });
         }
     }
 
-    @Inject(method = {"run", "start"}, at= @At("HEAD"), cancellable = true)
+    @Inject(method = "start(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Mob;J)V", at= @At("HEAD"), cancellable = true)
     private void pre_run(ServerLevel serverWorld, Mob mobEntity, long l, CallbackInfo ci){
         MobCombatHelper.onHoldingBetterCombatWeapon(mobEntity, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat) m).getCurrentAttack();
             if (currentAttack != null) {
                 LivingEntity target = this.getTarget(mobEntity);
-                if (MobCombatHelper.isAttackReady(m) && MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack(), wa.attackRange())) {
+                if (MobCombatHelper.isAttackReady(m) && MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack())) {
                     MobCombatHelper.setDelayedUpswing(m, () -> {
                         BehaviorUtils.lookAtEntity(mobEntity, target);
                         ((MobAttackWindup) m).bettermobcombat$startUpswing(wa);

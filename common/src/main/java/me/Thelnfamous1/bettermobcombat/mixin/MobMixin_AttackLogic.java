@@ -407,7 +407,7 @@ public abstract class MobMixin_AttackLogic extends LivingEntity implements Entit
         MobCombatHelper.onHoldingBetterCombatWeapon((Mob) (Object)this, (m, wa) -> {
             AttackHand currentAttack = this.getCurrentAttack();
             if(currentAttack != null){
-                cir.setReturnValue(MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack(), wa.attackRange()));
+                cir.setReturnValue(MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack()));
             }
         });
     }

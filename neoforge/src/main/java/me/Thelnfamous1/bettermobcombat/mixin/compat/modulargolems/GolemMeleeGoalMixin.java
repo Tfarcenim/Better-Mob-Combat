@@ -21,7 +21,7 @@ public abstract class GolemMeleeGoalMixin extends MeleeAttackGoalMixin {
 
     @Shadow(remap = false) @Final private AbstractGolemEntity<?, ?> golem;
 
-    @Inject(method = "adjustedTickDelay", at = @At("HEAD"), cancellable = true)
+    /*@Inject(method = "adjustedTickDelay", at = @At("HEAD"), cancellable = true)
     private void pre_adjustedTickDelay(int tick, CallbackInfoReturnable<Integer> cir){
         MobCombatHelper.onHoldingBetterCombatWeapon(this.golem, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat)m).getCurrentAttack();
@@ -29,19 +29,19 @@ public abstract class GolemMeleeGoalMixin extends MeleeAttackGoalMixin {
                 cir.setReturnValue(super.adjustedTickDelay(tick));
             }
         });
-    }
+    }*/
 
     @Override
     protected boolean bettermobcombat$allowCheckAndPerformAttackCall(LivingEntity target) {
         return true;
     }
 
-    @Inject(method = "canReachTarget", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "canReachTarget(Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true, remap = false)
     private void pre_canReachTarget(LivingEntity le, CallbackInfoReturnable<Boolean> cir){
         MobCombatHelper.onHoldingBetterCombatWeapon(this.golem, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat)m).getCurrentAttack();
             if(currentAttack != null){
-                cir.setReturnValue(MobCombatHelper.isWithinAttackRange(m, le, currentAttack.attack(), wa.attackRange()));
+                cir.setReturnValue(MobCombatHelper.isWithinAttackRange(m, le, currentAttack.attack()));
             }
         });
     }

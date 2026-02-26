@@ -39,7 +39,7 @@ public class EntityAIAttackTargetMixin {
         return MobCombatHelper.applyWithBetterCombatWeapon(attacker, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat) m).getCurrentAttack();
             if (currentAttack != null) {
-                return MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack(), wa.attackRange());
+                return MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack());
             }
             return false;
         }, () -> original.call(attacker, target, range));
@@ -55,7 +55,7 @@ public class EntityAIAttackTargetMixin {
         MobCombatHelper.onHoldingBetterCombatWeapon(this.npc, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat) m).getCurrentAttack();
             if (currentAttack != null) {
-                if (MobCombatHelper.isAttackReady(m) && MobCombatHelper.isWithinAttackRange(m, this.entityTarget, currentAttack.attack(), wa.attackRange())) {
+                if (MobCombatHelper.isAttackReady(m) && MobCombatHelper.isWithinAttackRange(m, this.entityTarget, currentAttack.attack())) {
                     MobCombatHelper.setDelayedUpswing(m, () -> {
                             ((MobAttackWindup) m).bettermobcombat$startUpswing(wa);
                         this.attackTick = ((MobAttackWindup) m).bettermobcombat$getAttackCooldown();

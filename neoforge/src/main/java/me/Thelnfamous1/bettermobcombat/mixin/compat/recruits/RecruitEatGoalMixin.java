@@ -1,7 +1,7 @@
 package me.Thelnfamous1.bettermobcombat.mixin.compat.recruits;
 
-import com.talhanation.recruits.entities.AbstractRecruitEntity;
-import com.talhanation.recruits.entities.ai.RecruitEatGoal;
+//import com.talhanation.recruits.entities.AbstractRecruitEntity;
+//import com.talhanation.recruits.entities.ai.RecruitEatGoal;
 import me.Thelnfamous1.bettermobcombat.logic.MobAttackHelper;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Equipable;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Pseudo
+/*@Pseudo
 @Mixin(RecruitEatGoal.class)
 public class RecruitEatGoalMixin {
 
@@ -66,4 +66,4 @@ public class RecruitEatGoalMixin {
             }
         }
     }
-}
+}*/

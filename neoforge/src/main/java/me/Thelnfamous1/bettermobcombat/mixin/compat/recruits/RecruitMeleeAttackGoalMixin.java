@@ -2,8 +2,6 @@ package me.Thelnfamous1.bettermobcombat.mixin.compat.recruits;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.talhanation.recruits.entities.AbstractRecruitEntity;
-import com.talhanation.recruits.entities.ai.RecruitMeleeAttackGoal;
 import me.Thelnfamous1.bettermobcombat.logic.MobCombatHelper;
 import net.bettercombat.api.AttackHand;
 import net.bettercombat.api.EntityPlayer_BetterCombat;
@@ -11,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Pseudo
+/*@Pseudo
 @Mixin(value = RecruitMeleeAttackGoal.class, remap = false)
 public abstract class RecruitMeleeAttackGoalMixin {
 
@@ -45,4 +43,4 @@ public abstract class RecruitMeleeAttackGoalMixin {
                 },
                 () -> original.call(attacker));
     }
-}
+}*/

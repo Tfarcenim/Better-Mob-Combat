@@ -1,7 +1,5 @@
 package me.Thelnfamous1.bettermobcombat.mixin.compat.recruits;
 
-import com.talhanation.recruits.entities.HorsemanEntity;
-import com.talhanation.recruits.entities.ai.HorsemanAttackAI;
 import me.Thelnfamous1.bettermobcombat.api.MobAttackWindup;
 import me.Thelnfamous1.bettermobcombat.logic.MobCombatHelper;
 import net.bettercombat.api.AttackHand;
@@ -12,7 +10,7 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
+/*
 @Pseudo
 @Mixin(value = HorsemanAttackAI.class, remap = false)
 public abstract class HorsemanAttackAIMixin extends Goal {
@@ -39,7 +37,7 @@ public abstract class HorsemanAttackAIMixin extends Goal {
         return MobCombatHelper.canUseBetterCombatWeapon(this.horseman, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat) m).getCurrentAttack();
             if (currentAttack != null) {
-                if (MobCombatHelper.isAttackReady(m) && MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack(), wa.attackRange())) {
+                if (MobCombatHelper.isAttackReady(m) && MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack())) {
                     MobCombatHelper.setDelayedUpswing(m, () -> {
                         ((MobAttackWindup) m).bettermobcombat$startUpswing(wa);
                         this.bettermobcombat$setTicksUntilNextAttack(((MobAttackWindup) m).bettermobcombat$getAttackCooldown());
@@ -60,4 +58,4 @@ public abstract class HorsemanAttackAIMixin extends Goal {
     @Unique
     protected void bettermobcombat$postBetterCombatAttack() {
     }
-}
+}*/

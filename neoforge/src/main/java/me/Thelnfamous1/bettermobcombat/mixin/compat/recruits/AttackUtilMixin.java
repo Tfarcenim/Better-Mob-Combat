@@ -1,7 +1,5 @@
 package me.Thelnfamous1.bettermobcombat.mixin.compat.recruits;
 
-import com.talhanation.recruits.entities.AbstractRecruitEntity;
-import com.talhanation.recruits.util.AttackUtil;
 import me.Thelnfamous1.bettermobcombat.api.MobAttackWindup;
 import me.Thelnfamous1.bettermobcombat.logic.MobCombatHelper;
 import net.bettercombat.api.AttackHand;
@@ -15,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Pseudo
+/*@Pseudo
 @Mixin(value = AttackUtil.class, remap = false)
 public abstract class AttackUtilMixin {
 
@@ -32,7 +30,7 @@ public abstract class AttackUtilMixin {
 
     @Unique
     private static void bettermobcombat$performBetterCombatAttack(AbstractRecruitEntity recruit, LivingEntity target, WeaponAttributes wa, AttackHand currentAttack) {
-        if (MobCombatHelper.isAttackReady(recruit) && MobCombatHelper.isWithinAttackRange(recruit, target, currentAttack.attack(), wa.attackRange())) {
+        if (MobCombatHelper.isAttackReady(recruit) && MobCombatHelper.isWithinAttackRange(recruit, target, currentAttack.attack())) {
             MobCombatHelper.setDelayedUpswing(recruit, () -> {
                 ((MobAttackWindup) recruit).bettermobcombat$startUpswing(wa);
                 recruit.attackCooldown = ((MobAttackWindup) recruit).bettermobcombat$getAttackCooldown();
@@ -56,4 +54,4 @@ public abstract class AttackUtilMixin {
             return false;
         });
     }
-}
+}*/

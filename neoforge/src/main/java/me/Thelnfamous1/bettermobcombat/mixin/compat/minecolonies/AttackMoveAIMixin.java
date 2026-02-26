@@ -1,6 +1,6 @@
 package me.Thelnfamous1.bettermobcombat.mixin.compat.minecolonies;
 
-import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.minecolonies.api.entity.ai.statemachine.states.IState;
 import com.minecolonies.api.entity.ai.statemachine.tickratestatemachine.ITickRateStateMachine;
 import com.minecolonies.core.entity.ai.combat.AttackMoveAI;
@@ -47,7 +47,7 @@ public abstract class AttackMoveAIMixin extends TargetAI{
         MobCombatHelper.onHoldingBetterCombatWeapon(this.user, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat)m).getCurrentAttack();
             if(currentAttack != null){
-                if (this.targetPath == null || this.user.getNavigation().isDone() || this.targetPath.isDone() && this.targetPath.hasPath() && !MobCombatHelper.isWithinAttackRange(m, this.target, currentAttack.attack(), wa.attackRange())) {
+                if (this.targetPath == null || this.user.getNavigation().isDone() || this.targetPath.isDone() && this.targetPath.hasPath() && !MobCombatHelper.isWithinAttackRange(m, this.target, currentAttack.attack())) {
                     this.targetPath = this.moveInAttackPosition(this.target);
                     ++this.pathAttempts;
                 }
@@ -62,7 +62,7 @@ public abstract class AttackMoveAIMixin extends TargetAI{
             AttackHand currentAttack = ((EntityPlayer_BetterCombat)m).getCurrentAttack();
             if(currentAttack != null){
                 if(MobCombatHelper.isAttackReady(m)
-                        && MobCombatHelper.isWithinAttackRange(m, this.target, currentAttack.attack(), wa.attackRange())
+                        && MobCombatHelper.isWithinAttackRange(m, this.target, currentAttack.attack())
                         && this.user.getSensing().hasLineOfSight(this.target)){
                     this.pathAttempts = 0;
                     this.user.getLookControl().setLookAt(this.target);
@@ -94,7 +94,7 @@ public abstract class AttackMoveAIMixin extends TargetAI{
         MobCombatHelper.onHoldingBetterCombatWeapon(this.user, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat)m).getCurrentAttack();
             if(currentAttack != null){
-                cir.setReturnValue(MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack(), wa.attackRange()));
+                cir.setReturnValue(MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack()));
             }
         });
     }

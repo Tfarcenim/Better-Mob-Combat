@@ -1,6 +1,5 @@
 package me.Thelnfamous1.bettermobcombat.mixin.compat.recruits;
 
-import com.talhanation.recruits.entities.ai.UseShield;
 import me.Thelnfamous1.bettermobcombat.logic.MobCombatHelper;
 import net.bettercombat.api.AttackHand;
 import net.bettercombat.api.EntityPlayer_BetterCombat;
@@ -10,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Pseudo
+/*@Pseudo
 @Mixin(value = UseShield.class, remap = false)
 public class UseShieldMixin {
 
@@ -29,4 +28,4 @@ public class UseShieldMixin {
                 });
     }
 
-}
+}*/

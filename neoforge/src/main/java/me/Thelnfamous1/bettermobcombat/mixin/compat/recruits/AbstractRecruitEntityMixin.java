@@ -2,7 +2,6 @@ package me.Thelnfamous1.bettermobcombat.mixin.compat.recruits;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.talhanation.recruits.entities.AbstractRecruitEntity;
 import me.Thelnfamous1.bettermobcombat.mixin.MobMixin_AttackLogic;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,7 +12,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-@Pseudo
+/*@Pseudo
 @Mixin(value = AbstractRecruitEntity.class, remap = false)
 public abstract class AbstractRecruitEntityMixin extends MobMixin_AttackLogic {
 
@@ -46,3 +45,4 @@ public abstract class AbstractRecruitEntityMixin extends MobMixin_AttackLogic {
         return this.bettermobcombat$getAlternateMainHandItem(instance, original);
     }
 }
+*/

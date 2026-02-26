@@ -11,14 +11,7 @@
     "compat.minecolonies.AttackMoveAIMixin",
     "compat.minecolonies.KnightCombatAIMixin",
     "compat.minecolonies.RaiderMeleeAIMixin",
-    "compat.modulargolems.GolemMeleeGoalMixin",
-    "compat.recruits.AbstractRecruitEntityMixin",
-    "compat.recruits.AttackUtilMixin",
-    "compat.recruits.HorsemanAttackAIMixin",
-    "compat.recruits.PillagerMeleeAttackGoalMixin",
-    "compat.recruits.RecruitEatGoalMixin",
-    "compat.recruits.RecruitMeleeAttackGoalMixin",
-    "compat.recruits.UseShieldMixin"
+    "compat.modulargolems.GolemMeleeGoalMixin"
   ],
   "client": [
   ],

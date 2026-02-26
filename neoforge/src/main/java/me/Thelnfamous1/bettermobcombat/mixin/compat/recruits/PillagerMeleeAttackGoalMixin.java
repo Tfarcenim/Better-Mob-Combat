@@ -1,7 +1,6 @@
 package me.Thelnfamous1.bettermobcombat.mixin.compat.recruits;
 
 import com.llamalad7.mixinextras.injector.WrapWithCondition;
-import com.talhanation.recruits.entities.ai.pillager.PillagerMeleeAttackGoal;
 import me.Thelnfamous1.bettermobcombat.api.MobAttackWindup;
 import me.Thelnfamous1.bettermobcombat.logic.MobCombatHelper;
 import net.bettercombat.api.AttackHand;
@@ -15,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Pseudo
+/*@Pseudo
 @Mixin(value = PillagerMeleeAttackGoal.class, remap = false)
 public abstract class PillagerMeleeAttackGoalMixin extends Goal {
     @Shadow
@@ -80,4 +79,4 @@ public abstract class PillagerMeleeAttackGoalMixin extends Goal {
     protected void bettermobcombat$setTicksUntilNextAttack(int ticksUntilNextAttack){
         this.ticksUntilNextAttack = this.adjustedTickDelay(ticksUntilNextAttack);
     }
-}
+}*/

@@ -20,6 +20,8 @@ public abstract class WarlockAttackGoalMixin extends WizardAttackGoal {
 
     @Shadow protected boolean wantsToMelee;
 
+    @Shadow protected int meleeAttackDelay;
+
     public WarlockAttackGoalMixin(IMagicEntity abstractSpellCastingMob, double pSpeedModifier, int pAttackInterval) {
         super(abstractSpellCastingMob, pSpeedModifier, pAttackInterval);
     }
@@ -29,11 +31,11 @@ public abstract class WarlockAttackGoalMixin extends WizardAttackGoal {
         MobCombatHelper.onHoldingBetterCombatWeapon(this.mob, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat) m).getCurrentAttack();
             if (currentAttack != null) {
-                if (this.wantsToMelee && MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack(), wa.attackRange()) && !this.spellCastingMob.isCasting()) {
+                if (this.wantsToMelee && MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack()) && !this.spellCastingMob.isCasting()) {
                     if(MobCombatHelper.isAttackReady(m)){
                         MobCombatHelper.setDelayedUpswing(m, () -> {
                             ((MobAttackWindup) m).bettermobcombat$startUpswing(wa);
-                            this.attackTime = (((MobAttackWindup) m).bettermobcombat$getAttackCooldown());
+                            this.meleeAttackDelay = (((MobAttackWindup) m).bettermobcombat$getAttackCooldown());//attackTime?
                         });
                     }
                 } else{

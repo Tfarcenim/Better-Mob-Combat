@@ -249,7 +249,7 @@ public class MobCombatHelper {
     }
 
 
-    public static boolean isWithinAttackRange(LivingEntity mob, Entity target, WeaponAttributes.Attack attack, double attackRange) {
+    private static boolean isWithinAttackRange(LivingEntity mob, Entity target, WeaponAttributes.Attack attack, double attackRange) {
         Vec3 origin = MobTargetFinder.getInitialTracingPoint(mob);
         if (!MobAttackRangeExtensions.sources().isEmpty()) {
             attackRange = MobTargetFinder.applyAttackRangeModifiers(mob, attackRange);
