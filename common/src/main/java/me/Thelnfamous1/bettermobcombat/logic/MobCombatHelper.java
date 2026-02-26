@@ -11,9 +11,7 @@ import net.bettercombat.api.AttackHand;
 import net.bettercombat.api.WeaponAttributes;
 import net.bettercombat.client.collision.OrientedBoundingBox;
 import net.bettercombat.client.collision.WeaponHitBoxes;
-import net.bettercombat.logic.PlayerAttackProperties;
-import net.bettercombat.logic.TargetHelper;
-import net.bettercombat.logic.WeaponRegistry;
+import net.bettercombat.logic.*;
 import net.bettercombat.logic.knockback.ConfigurableKnockback;
 import net.bettercombat.mixin.player.LivingEntityAccessor;
 import net.bettercombat.utils.AttributeModifierHelper;
@@ -29,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
@@ -205,6 +204,25 @@ public class MobCombatHelper {
 
     }
 
+    private static double getRangeWithItem(ItemStack stack, double interactionRangeValue) {
+        if (EntityAttributeHelper.itemHasRangeAttribute(stack)) {
+            return interactionRangeValue;
+        } else {
+            WeaponAttributes attributes = WeaponRegistry.getAttributes(stack);
+            return PlayerAttackHelper.combineAttackRange(attributes, interactionRangeValue);
+        }
+    }
+
+    public static double getRangeForItem(Mob mob, ItemStack stack) {
+        double interactionRangeValue = mob.getAttributes().hasAttribute(Attributes.ENTITY_INTERACTION_RANGE) ?
+                mob.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) : 3;
+        return getRangeWithItem(stack, interactionRangeValue);
+    }
+
+    public static double getRangeWithWeapon(Mob mob, double interactionRangeValue) {
+        return getRangeWithItem(mob.getMainHandItem(), interactionRangeValue);
+    }
+
     public static double calculateAttributeValue(Holder<Attribute> attribute, Collection<AttributeModifier> modifiers) {
         double sumValue = attribute.value().getDefaultValue();
 
@@ -225,6 +243,12 @@ public class MobCombatHelper {
         return attribute.value().sanitizeValue(productValue);
     }
 
+    public static boolean isWithinAttackRange(Mob mob, Entity target, WeaponAttributes.Attack attack) {
+        double attackRange = getRangeForItem(mob,mob.getMainHandItem());
+        return isWithinAttackRange(mob,target,attack,attackRange);
+    }
+
+
     public static boolean isWithinAttackRange(LivingEntity mob, Entity target, WeaponAttributes.Attack attack, double attackRange) {
         Vec3 origin = MobTargetFinder.getInitialTracingPoint(mob);
         if (!MobAttackRangeExtensions.sources().isEmpty()) {
@@ -241,9 +265,10 @@ public class MobCombatHelper {
         }
 
         obb.updateVertex();
-        return (new MobTargetFinder.CollisionFilter(obb))
+        boolean test = new MobTargetFinder.CollisionFilter(obb)
                 .and(new MobTargetFinder.RadialFilter(origin, obb.axisZ, attackRange, attack.angle()))
                 .test(target, mob);
+        return test;
     }
 
     public static boolean isAttackReady(Mob mob) {

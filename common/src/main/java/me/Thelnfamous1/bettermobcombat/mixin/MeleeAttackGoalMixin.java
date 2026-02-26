@@ -1,6 +1,6 @@
 package me.Thelnfamous1.bettermobcombat.mixin;
 
-import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.Thelnfamous1.bettermobcombat.api.MobAttackWindup;
@@ -32,7 +32,7 @@ public abstract class MeleeAttackGoalMixin extends Goal {
         MobCombatHelper.onHoldingBetterCombatWeapon(this.mob, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat)m).getCurrentAttack();
             if(currentAttack != null){
-                cir.setReturnValue(MobCombatHelper.isWithinAttackRange(m, m.getTarget(), currentAttack.attack(), wa.attackRange()));
+                cir.setReturnValue(MobCombatHelper.isWithinAttackRange(m, m.getTarget(), currentAttack.attack()));
             }
         });
     }
@@ -52,7 +52,8 @@ public abstract class MeleeAttackGoalMixin extends Goal {
 
     @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/goal/MeleeAttackGoal;checkAndPerformAttack(Lnet/minecraft/world/entity/LivingEntity;)V"))
     private boolean pre_checkAndPerformAttack(MeleeAttackGoal goal, LivingEntity target){
-        return bettermobcombat$allowCheckAndPerformAttackCall(target);
+        boolean b = bettermobcombat$allowCheckAndPerformAttackCall(target);
+        return b;
     }
 
     @Unique
@@ -65,7 +66,7 @@ public abstract class MeleeAttackGoalMixin extends Goal {
         return MobCombatHelper.canUseBetterCombatWeapon(this.mob, (m, wa) -> {
             AttackHand currentAttack = ((EntityPlayer_BetterCombat) m).getCurrentAttack();
             if (currentAttack != null) {
-                if (MobCombatHelper.isAttackReady(m) && MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack(), wa.attackRange())) {
+                if (MobCombatHelper.isAttackReady(m) && MobCombatHelper.isWithinAttackRange(m, target, currentAttack.attack())) {
                     // helps some modded mobs not get stuck near targets
                     //this.mob.getNavigation().stop();
                     MobCombatHelper.setDelayedUpswing(m, () -> {

@@ -15,7 +15,6 @@ import me.Thelnfamous1.bettermobcombat.logic.MobTargetFinder;
 import me.Thelnfamous1.bettermobcombat.network.PacketHandler;
 import me.Thelnfamous1.bettermobcombat.network.S2CAttackAnimation;
 import me.Thelnfamous1.bettermobcombat.network.S2CComboCountSync;
-import me.Thelnfamous1.bettermobcombat.platform.Services;
 import net.bettercombat.BetterCombatMod;
 import net.bettercombat.api.AttackHand;
 import net.bettercombat.api.EntityPlayer_BetterCombat;
@@ -47,7 +46,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.BiConsumer;
 
 @Mixin(value = Mob.class)
@@ -69,7 +67,7 @@ public abstract class MobMixin_AttackLogic extends LivingEntity implements Entit
     private int bettermobcombat$attackCooldown;
 
     @Unique
-    private ItemStack bettermobcombat$upswingStack;
+    private ItemStack bettermobcombat$upswingStack = ItemStack.EMPTY;
     @Unique
     private ItemStack bettermobcombat$lastAttackedWithItemStack;
     @Unique
@@ -125,17 +123,8 @@ public abstract class MobMixin_AttackLogic extends LivingEntity implements Entit
 
     @Unique
     private void bettermobcombat$cancelSwingIfNeeded() {
-        if (this.bettermobcombat$upswingStack != null && !bettermobcombat$areItemStackEqual(this.getMainHandItem(), this.bettermobcombat$upswingStack)) {
+        if (!ItemStack.matches(this.getMainHandItem(), this.bettermobcombat$upswingStack)) {
             this.bettermobcombat$cancelWeaponSwing();
-        }
-    }
-
-    @Unique
-    private static boolean bettermobcombat$areItemStackEqual(ItemStack left, ItemStack right) {
-        if (left == null && right == null) {
-            return true;
-        } else {
-            return left != null && right != null && ItemStack.matches(left, right);
         }
     }
 
@@ -146,7 +135,7 @@ public abstract class MobMixin_AttackLogic extends LivingEntity implements Entit
         }
         int downWind = (int) Math.round((double) MobAttackHelper.getAttackCooldownTicksCapped(((Mob) (Object) this)) * (1.0 - 0.5 * (double) BetterCombatMod.config.upswing_multiplier));
         PacketHandler.sendToTracking(S2CAttackAnimation.stop(this.getId(),downWind),this);
-        this.bettermobcombat$upswingStack = null;
+        this.bettermobcombat$upswingStack = ItemStack.EMPTY;
         this.bettermobcombat$setAttackCooldown(0);
     }
 
@@ -156,7 +145,7 @@ public abstract class MobMixin_AttackLogic extends LivingEntity implements Entit
             --this.bettermobcombat$upswingTicks;
             if (this.bettermobcombat$upswingTicks == 0) {
                 this.bettermobcombat$performAttack();
-                this.bettermobcombat$upswingStack = null;
+                this.bettermobcombat$upswingStack = ItemStack.EMPTY;
             }
         }
     }
@@ -172,7 +161,7 @@ public abstract class MobMixin_AttackLogic extends LivingEntity implements Entit
             double upswingRate = MobAttackHelper.getTotalUpswingRate(hand);
             if (!(this.bettercombat$getAttackStrengthScale(0.0F) < 1.0 - upswingRate)) {
                 Entity intendedTarget = MobTargetFinder.getAttackTarget((Mob)(Object)this);
-                List<Entity> targets = MobTargetFinder.findAttackTargets(((Mob) (Object) this), intendedTarget, attack, hand.attributes().attackRange());
+                List<Entity> targets = MobTargetFinder.findAttackTargets(((Mob) (Object) this), intendedTarget, attack, hand.attributes());
                 if (intendedTarget == null && targets.isEmpty()) {
                     Constants.LOG.debug("Mob {} executed an attack with no AI attack target and no targets in range", this);
                     // PlatformClient.onEmptyLeftClick(((Mob)(Object)this));

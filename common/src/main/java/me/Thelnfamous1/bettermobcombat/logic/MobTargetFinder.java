@@ -8,6 +8,7 @@ import net.bettercombat.client.collision.CollisionHelper;
 import net.bettercombat.client.collision.OrientedBoundingBox;
 import net.bettercombat.client.collision.TargetFinder;
 import net.bettercombat.client.collision.WeaponHitBoxes;
+import net.bettercombat.logic.PlayerAttackHelper;
 import net.bettercombat.logic.TargetHelper;
 import net.bettercombat.logic.TargetHelper.Relation;
 import net.minecraft.util.Mth;
@@ -83,7 +84,9 @@ public class MobTargetFinder {
         return result;
     }
 
-    public static List<Entity> findAttackTargets(LivingEntity mob, @Nullable Entity intendedTarget, WeaponAttributes.Attack attack, double attackRange) {
+    public static List<Entity> findAttackTargets(Mob mob, @Nullable Entity intendedTarget,
+                                                 WeaponAttributes.Attack attack, WeaponAttributes weaponAttributes) {
+        double attackRange = MobCombatHelper.getRangeForItem(mob,mob.getMainHandItem());
         return findAttackTargetResult(mob, intendedTarget, attack, attackRange).entities;
     }
 
