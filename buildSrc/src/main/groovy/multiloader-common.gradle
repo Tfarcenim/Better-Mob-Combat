@@ -53,9 +53,7 @@ repositories {
     maven { url 'https://maven.kosmx.dev/' }
     maven { url "https://maven.terraformersmc.com/releases/" }
     maven { url = "https://api.modrinth.com/maven" }
-    flatDir {
-        dirs 'lib'
-    }
+
     maven { url = "https://api.modrinth.com/maven" }
     maven {
         name = 'GeckoLib'
@@ -64,7 +62,9 @@ repositories {
             includeGroup("software.bernie.geckolib")
         }
     }
-
+    flatDir {
+        dirs 'lib'
+    }
 }
 
 // Declare capabilities on the outgoing configurations.

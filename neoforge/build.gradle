@@ -48,6 +48,12 @@ neoForge {
     }
 }
 
+repositories {
+    flatDir {
+        dirs 'lib'
+    }
+}
+
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 dependencies {
     runtimeOnly("lib:mobplayeranimator-neoforge:${project.mob_player_anim_version}")
@@ -96,4 +102,8 @@ dependencies {
     //implementation("curse.maven:fake-player-845992:4785989") no 1.21.1 version
     //implementation("curse.maven:it-takes-a-pillage-635843:4981343") no 1.21.1 version
     runtimeOnly("curse.maven:mob-battle-mod-268746:$mob_battle_mod")
+
+    //implementation "curse.maven:hackers-n-slashers-1176763:6778903"  they disable 3rd party downloads
+    implementation("lib:hackersandslashers:1.1.4-beta-6.1")
+
 }
